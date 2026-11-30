@@ -1,5 +1,9 @@
 # SourceGit - Opensource Git GUI client.
 
+> **本次工作（LoongArch64 / loong64 移植）**
+>
+> 已适配本机 LoongArch64（Debian `loong64`、新世界 ABI）：使用 .NET SDK 10.0.100 自包含发布，并替换 nuget.org 提供的新世界 SkiaSharp / HarfBuzzSharp 原生库。现已生成本地可安装的 `sourcegit_2026.25-1_loong64.deb`，并验证 `/usr/bin/sourcegit` 可正常启动。构建与打包方法见 [build/README.md](build/README.md)。
+
 [![stars](https://img.shields.io/github/stars/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/stargazers)
 [![forks](https://img.shields.io/github/forks/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/forks)
 [![license](https://img.shields.io/github/license/sourcegit-org/sourcegit.svg)](LICENSE)

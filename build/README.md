@@ -1,7 +1,8 @@
 # build
 
 > [!WARNING]
-> The files under the `build` folder is used for `Github Action` only, **NOT** for end users.
+> Most files under the `build` folder are used for `GitHub Action` only, **NOT** for end users.
+> The `build.loong64.sh` script below is the exception: it builds and packages SourceGit locally on LoongArch64.
 
 ## How to build this project manually
 
@@ -13,3 +14,30 @@ dotnet publish -c Release -r $RUNTIME_IDENTIFIER -o $DESTINATION_FOLDER src/Sour
 ```
 > [!NOTE]
 > Please replace the `$RUNTIME_IDENTIFIER` with one of `win-x64`,`win-arm64`,`linux-x64`,`linux-arm64`,`osx-x64`,`osx-arm64`, and replace the `$DESTINATION_FOLDER` with the real path that will store the output executable files.
+
+## LoongArch64 (loong64) local build
+
+The loong64 port targets the **new-world LoongArch ABI** (`linux-loongarch64`, glibc with `GLIBC_2.36+`) and uses the community .NET SDK **10.0.100** from
+[loongson-community/dotnet-unofficial-build](https://github.com/loongson-community/dotnet-unofficial-build/releases).
+
+> [!IMPORTANT]
+> Do not mix ABIs. The official 10.0.115 package on loongnix.cn is built for the old-world ABI (`/lib64/ld.so.1`, `GLIBC_2.27`). It can run old-world native libraries from the loongnix NuGet feed, but cannot load the new-world `libSkiaSharp.so`/`libHarfBuzzSharp.so` from nuget.org. This port consistently uses the new-world SDK and nuget.org native assets.
+
+NativeAOT is not available for `linux-loongarch64`, so the script disables AOT and produces a self-contained publication instead.
+
+Prerequisites on Loongnix 25 / Debian loong64:
+
+```sh
+sudo apt-get install -y git desktop-file-utils dpkg-dev
+```
+
+Build and package:
+
+```sh
+# If dotnet is not on PATH, set DOTNET=/opt/dotnet/dotnet
+./build/scripts/build.loong64.sh
+RUNTIME=linux-loongarch64 ./build/scripts/package.linux.sh
+sudo dpkg -i build/sourcegit_$(cat VERSION)-1_loong64.deb
+```
+
+The resulting package installs the application to `/opt/sourcegit`, creates `/usr/bin/sourcegit` and a desktop entry.
