@@ -134,8 +134,13 @@ namespace SourceGit.Native
 
         public static bool UseSystemWindowFrame
         {
-            get => OperatingSystem.IsLinux() && _enableSystemWindowFrame;
+            get => OperatingSystem.IsLinux() && (_enableSystemWindowFrame || _forceSystemWindowFrame);
             set => _enableSystemWindowFrame = value;
+        }
+
+        public static void ForceSystemWindowFrame()
+        {
+            _forceSystemWindowFrame = true;
         }
 
         public static IKeychain Keychain
@@ -441,5 +446,6 @@ namespace SourceGit.Native
         private static IBackend _backend = null;
         private static string _gitExecutable = string.Empty;
         private static bool _enableSystemWindowFrame = false;
+        private static bool _forceSystemWindowFrame = false;
     }
 }

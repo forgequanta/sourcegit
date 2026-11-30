@@ -25,6 +25,8 @@ The loong64 port targets the **new-world LoongArch ABI** (`linux-loongarch64`, g
 
 NativeAOT is not available for `linux-loongarch64`, so the script disables AOT and produces a self-contained publication instead.
 
+On LoongArch64, SourceGit uses Avalonia's **GLX → Software** renderer and the **system window frame** by default. On Loongnix 25 the custom frameless window makes large maximized windows repaint very slowly with LoongGPU; the system frame restores normal hover/scroll speed. Set `SOURCEGIT_USE_CUSTOM_WINDOW_FRAME=1` to opt out of the system frame, or `SOURCEGIT_RENDER_MODE=software` / `SOURCEGIT_SOFTWARE_RENDERING=1` to force the CPU renderer for troubleshooting.
+
 Prerequisites on Loongnix 25 / Debian loong64:
 
 ```sh

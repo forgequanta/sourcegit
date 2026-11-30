@@ -19,7 +19,35 @@ namespace SourceGit.Native
 
         public void SetupApp(AppBuilder builder)
         {
-            builder.With(new X11PlatformOptions() { EnableIme = true });
+            var options = new X11PlatformOptions() { EnableIme = true };
+
+            // LoongGPU's GLX path is fast enough when the window uses the
+            // system frame. The frameless/custom frame makes large windows
+            // repaint very slowly on Loongnix 25, so use the system frame by
+            // default and keep the GLX -> Software fallback.
+            if (RuntimeInformation.ProcessArchitecture == Architecture.LoongArch64)
+            {
+                options.RenderingMode = new[] { X11RenderingMode.Glx, X11RenderingMode.Software };
+                if (!IsEnvFlagSet("SOURCEGIT_USE_CUSTOM_WINDOW_FRAME"))
+                    OS.ForceSystemWindowFrame();
+            }
+
+            var useSoftware = false;
+            var renderMode = Environment.GetEnvironmentVariable("SOURCEGIT_RENDER_MODE");
+            if (!string.IsNullOrEmpty(renderMode))
+                useSoftware = string.Equals(renderMode, "software", StringComparison.OrdinalIgnoreCase);
+
+            var softwareRendering = Environment.GetEnvironmentVariable("SOURCEGIT_SOFTWARE_RENDERING");
+            if (!string.IsNullOrEmpty(softwareRendering))
+                useSoftware = IsEnvFlagSet("SOURCEGIT_SOFTWARE_RENDERING");
+
+            if (useSoftware)
+            {
+                options.RenderingMode = new[] { X11RenderingMode.Software };
+                options.UseRetainedFramebuffer = true;
+            }
+
+            builder.With(options);
         }
 
         public void SetupWindow(Window window)
@@ -241,6 +269,13 @@ namespace SourceGit.Native
                 return Path.Combine(dir, subDirName);
 
             return Path.Combine(fallback, subDirName);
+        }
+
+        private static bool IsEnvFlagSet(string name)
+        {
+            var value = Environment.GetEnvironmentVariable(name);
+            return string.Equals(value, "1", StringComparison.Ordinal) ||
+                   string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
         }
     }
 
